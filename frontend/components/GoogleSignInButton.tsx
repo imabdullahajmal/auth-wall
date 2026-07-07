@@ -1,5 +1,6 @@
 "use client";
 
+// import { signIn } from "@/app/api/auth/[...nextauth]/route";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
@@ -8,21 +9,27 @@ interface GoogleSignInButtonProps {
   showAuthenticatedState?: boolean;
 }
 
-export default function GoogleSignInButton({ showAuthenticatedState = true }: GoogleSignInButtonProps) {
+export default function GoogleSignInButton({
+  showAuthenticatedState = true,
+}: GoogleSignInButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { data: session, status } = useSession();
   const hasShownToast = useRef(false);
 
   useEffect(() => {
-    if (status === "authenticated" && session && !hasShownToast.current && showAuthenticatedState) {
+    if (
+      status === "authenticated" &&
+      session &&
+      !hasShownToast.current &&
+      showAuthenticatedState
+    ) {
       hasShownToast.current = true;
       toast.success("Successfully signed in with Google!", {
         description: `Welcome, ${session.user?.name || "User"}!`,
       });
-      
-      // Store backend token in localStorage
+
       if (session.user?.backendToken) {
-        localStorage.setItem('token', session.user.backendToken);
+        localStorage.setItem("token", session.user.backendToken);
       }
     }
   }, [status, session, showAuthenticatedState]);
@@ -30,7 +37,10 @@ export default function GoogleSignInButton({ showAuthenticatedState = true }: Go
   const handleSignIn = async () => {
     setIsLoading(true);
     try {
-      await signIn("google", { callbackUrl: "/" });
+      await signIn("google", {
+        redirect: true,
+        callbackUrl: "/",
+      });
     } catch (error) {
       console.error("Sign in error:", error);
       toast.error("Sign in failed", {
@@ -53,41 +63,6 @@ export default function GoogleSignInButton({ showAuthenticatedState = true }: Go
       });
     }
   };
-
-  if (status === "authenticated" && session && showAuthenticatedState) {
-    return (
-      <div className="w-full space-y-3">
-        <div className="flex items-center gap-3 p-4 bg-gray-50 border border-gray-200 rounded-lg">
-          {session.user?.image && (
-            <img
-              src={session.user.image}
-              alt={session.user.name || "User"}
-              className="w-10 h-10 rounded-full"
-            />
-          )}
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-900 truncate">
-              {session.user?.name || "User"}
-            </p>
-            <p className="text-xs text-gray-500 truncate">
-              {session.user?.email}
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={handleLogout}
-          className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-red-50 border border-red-200 text-red-700 rounded-lg hover:bg-red-100 transition-all duration-200"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-          </svg>
-          <span className="font-medium">Sign out</span>
-        </button>
-      </div>
-    );
-  }
 
   return (
     <button

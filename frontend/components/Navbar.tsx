@@ -20,7 +20,6 @@ export default function Navbar() {
 
   useEffect(() => {
     const fetchUser = async () => {
-      // If NextAuth session exists (Google Sign-In), use that data
       if (status === "authenticated" && session?.user) {
         setUser({
           _id: session.user.email || "",
@@ -31,7 +30,6 @@ export default function Navbar() {
         return;
       }
 
-      // Otherwise, fetch from JWT API (for email/password login)
       if (status !== "loading") {
         try {
           const userData = await getMe();
@@ -49,11 +47,10 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     try {
-      // If using NextAuth (Google Sign-In), sign out with NextAuth
       if (status === "authenticated") {
         await signOut({ callbackUrl: "/login" });
       } else {
-        // Otherwise, remove JWT token (email/password login)
+
         logout()
         toast.success("Successfully logged out!", {
           description: "You have been signed out.",
